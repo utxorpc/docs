@@ -110,7 +110,7 @@ The infrastructure uses pinned versions for reproducibility:
 
 - **Go**: `golang:1.24-alpine`
 - **Alpine Linux**: `alpine:3.21`
-- **Node.js**: `node:19-alpine`
+- **Node.js**: `node:22.24.0-alpine`
 - **gRPC UI**: Commit hash `aa3edefac370a32da4524893ffdca9c591ba0aeb`
 
 ## Network Configuration
