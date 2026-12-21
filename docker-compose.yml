@@ -3,12 +3,13 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-      args:
-        - GRPCUI_URL=http://grpcui:8081
     ports:
       - "8080:8080"
     environment:
       - PORT=8080
+      - GRPCUI_URL=http://grpcui:8081
+    depends_on:
+      - grpcui
     container_name: utxorpc-docs
 
   grpcui:

@@ -8,15 +8,20 @@ const withNextra = nextra({
 })
 
 /** @type {import('next').NextConfig} */
-export default withNextra({
+const nextConfig = {
+  // Plain files, no server: nothing at runtime runs Next.js.
+  output: 'export',
   trailingSlash: true,
-  async rewrites() {
-    const grpcuiUrl = process.env.GRPCUI_URL || 'http://127.0.0.1:8081';
-    return [
-      {
-        source: '/grpcui/:path*',
-        destination: `${grpcuiUrl}/:path*`
-      },
-    ]
-  }
-})
+  images: { unoptimized: true },
+}
+
+// Only `next dev` serves requests. In a deployment the ingress routes /grpcui.
+if (process.env.NODE_ENV === 'development') {
+  const grpcuiUrl = process.env.GRPCUI_URL || 'http://127.0.0.1:8081';
+  delete nextConfig.output;
+  nextConfig.rewrites = async () => [
+    { source: '/grpcui/:path*', destination: `${grpcuiUrl}/:path*` },
+  ];
+}
+
+export default withNextra(nextConfig)
