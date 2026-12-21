@@ -13,7 +13,8 @@ The application consists of two main services:
 
 ### Nextra Documentation (`nextra`)
 - **Port**: 8080
-- **Framework**: Next.js with Nextra theme
+- **Framework**: Next.js with Nextra theme, exported to static files at build time
+- **Server**: nginx, serving those files (`nginx.conf.template`)
 - **Purpose**: Serves the main documentation website
 - **Proxy**: Routes `/grpcui/*` requests to the gRPC UI service
 
@@ -34,12 +35,13 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-      args:
-        - GRPCUI_URL=http://grpcui:8081
     ports:
       - "8080:8080"
     environment:
       - PORT=8080
+      - GRPCUI_URL=http://grpcui:8081
+    depends_on:
+      - grpcui
 
   grpcui:
     build:
@@ -57,8 +59,8 @@ services:
 ### Build Arguments & Environment Variables
 
 #### Nextra Service
-- `GRPCUI_URL` (build arg): URL for proxying gRPC UI requests (configured at build time)
-- `PORT`: Port the Next.js server listens on
+- `GRPCUI_URL`: URL for proxying gRPC UI requests, read at container start (default: `http://127.0.0.1:8081`)
+- `PORT`: Port nginx listens on (default: 3000)
 
 #### gRPC UI Service
 - `USE_PLAINTEXT`: Whether to use plaintext connection (false for SSL/TLS)
@@ -93,9 +95,9 @@ For production deployments:
      - API_KEY_HEADER=your-auth-header-name
    ```
 
-2. **Configure build arguments** for internal service communication:
+2. **Configure the documentation service** for internal communication:
    ```yaml
-   args:
+   environment:
      - GRPCUI_URL=http://grpcui:8081
    ```
 
@@ -110,7 +112,8 @@ The infrastructure uses pinned versions for reproducibility:
 
 - **Go**: `golang:1.24-alpine`
 - **Alpine Linux**: `alpine:3.21`
-- **Node.js**: `node:22.24.0-alpine`
+- **Node.js** (build only): `node:22.24.0-alpine`
+- **nginx**: `nginxinc/nginx-unprivileged:1.30.6-alpine`
 - **gRPC UI**: Commit hash `aa3edefac370a32da4524893ffdca9c591ba0aeb`
 
 ## Network Configuration
@@ -163,8 +166,7 @@ environment:
    - Check Docker network connectivity between services
 
 2. **Build-time vs Runtime Configuration**:
-   - `GRPCUI_URL` must be set as a build argument for Next.js rewrites
-   - gRPC connection settings can be runtime environment variables
+   - `GRPCUI_URL` and the gRPC connection settings are all runtime environment variables
 
 3. **SSL/TLS Issues**:
    - Set `USE_PLAINTEXT=false` for encrypted endpoints
