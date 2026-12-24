@@ -11,7 +11,7 @@ COPY . ./
 
 RUN npm run build
 
-FROM nginxinc/nginx-unprivileged:1.30.6-alpine
+FROM nginxinc/nginx-unprivileged:1.31.7-alpine
 
 # PORT and GRPCUI_URL are read when the container starts.
 ENV PORT=3000
